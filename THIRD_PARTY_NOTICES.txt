@@ -1,0 +1,41 @@
+OSAI — third-party software and data
+====================================
+
+OSAI is built on the software listed below. Each part stays under its own license;
+the full license texts are in the "licenses" folder next to OSAI.exe and in the
+program (Help > Third-Party Licenses).
+
+
+Qt 6.12.1 — GNU Lesser General Public License v3 (LGPLv3)
+--------------------------------------------------------------------------
+Copyright (C) The Qt Company Ltd. and other contributors. https://www.qt.io/
+
+OSAI uses the Qt modules Qt Core, Qt GUI, Qt Network and Qt Widgets, unmodified, under
+the GNU LGPL version 3 (licenses/LGPL-3.0.txt, which refers to licenses/GPL-3.0.txt).
+Qt contains third-party code of its own: licenses/Qt-third-party.txt.
+
+Source code of this Qt version:
+    https://download.qt.io/archive/qt/6.12/6.12.1/single/
+    (qt-everywhere-src-6.12.1.zip; Qt Base alone: https://code.qt.io/qt/qtbase.git,
+    tag v6.12.1)
+
+Using a different or modified Qt: OSAI links Qt dynamically. The Qt libraries are the
+Qt6*.dll files next to OSAI.exe and the plugin folders beside them (platforms, styles,
+tls). To use another Qt, build Qt 6.12 for 64-bit Windows with
+Microsoft Visual C++ 2022 or later and put its files in their place: OSAI then runs
+with it. Nothing in OSAI checks or prevents this, and its terms do not forbid
+modifying these libraries or reverse engineering OSAI to debug such modifications.
+
+
+OpenBLAS 0.3.34 — BSD 3-Clause License
+--------------------------------------------------------------------------
+Copyright (c) 2011-2014, The OpenBLAS Project. https://www.openblas.net/
+libopenblas.dll, used for matrix arithmetic on the CPU. On Windows it is OSAI's own build
+of the unmodified sources; it contains parts of the MinGW-w64 runtime (ZPL 2.1, MIT and
+Lucent notices). Texts: licenses/OpenBLAS.txt.
+
+
+Vulkan headers 1.3.275 — Apache License 2.0
+--------------------------------------------------------------------------
+Copyright 2014-2024 The Khronos Group Inc. https://github.com/KhronosGroup/Vulkan-Headers
+Compiled into OSAI for computing on the GPU. Text: licenses/Vulkan-Headers.txt.

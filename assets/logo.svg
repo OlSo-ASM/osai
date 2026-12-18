@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <!-- OSAI logo: a small network on a dark tile, in the colours of the app. Drawn for 64 px and up;
+      osai-32.svg and osai-16.svg are the same picture simplified for small sizes. -->
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262B42"/><stop offset="1" stop-color="#14161F"/></linearGradient>
+  <linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4C7DFF" stop-opacity=".35"/><stop offset="1" stop-color="#6FA0FF" stop-opacity=".9"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#6FA0FF" stop-opacity=".55"/><stop offset="1" stop-color="#6FA0FF" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#bg)"/>
+ <rect x="12.5" y="12.5" width="231" height="231" rx="55.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>
+ <g stroke="url(#ln)" stroke-width="7" stroke-linecap="round">
+  <path d="M72 80L128 104M72 80L128 152M72 128L128 104M72 128L128 152M72 176L128 104M72 176L128 152M128 104L184 128M128 152L184 128"/>
+ </g>
+ <circle cx="184" cy="128" r="44" fill="url(#glow)"/>
+ <g fill="#8A94B0"><circle cx="72" cy="80" r="13"/><circle cx="72" cy="128" r="13"/><circle cx="72" cy="176" r="13"/></g>
+ <g fill="#C9D4FF"><circle cx="128" cy="104" r="14"/><circle cx="128" cy="152" r="14"/></g>
+ <circle cx="184" cy="128" r="18" fill="#FFFFFF"/>
+</svg>

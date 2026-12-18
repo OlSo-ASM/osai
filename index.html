@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSAI — neural networks you can see</title>
+<meta name="description" content="OSAI is a free desktop app for building neural networks from blocks and watching them learn: live signals, weight maps, honest training charts, MNIST and EMNIST in one click, GPU training on any Vulkan card.">
+<meta property="og:title" content="OSAI — neural networks you can see">
+<meta property="og:description" content="Build a neural network from blocks, train it on real handwriting and watch every weight change. Free for Windows.">
+<meta property="og:image" content="https://olso-asm.github.io/osai/assets/og.jpg">
+<meta property="og:url" content="https://olso-asm.github.io/osai/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // The saved theme before anything draws, so a dark page never flashes white.
+  try { const t = localStorage.getItem("osai-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+/* Colours per theme, set without light-dark() so that older browsers switch too:
+   the system's theme, unless the visitor picked one (data-theme on <html>). */
+:root{color-scheme:light;--bg:#ffffff;--soft:#f4f6fb;--line:#e3e7f0;--ink:#141824;--dim:#5d6478;--blue:#4c7dff;--sky:#3a66f0;
+  --bar:rgba(255,255,255,.82);--deep:#141824;--shadow:rgba(20,24,36,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11131b;--soft:#171a25;--line:#262b3d;--ink:#e9ecf5;--dim:#98a0b8;--sky:#8fb2ff;
+  --bar:rgba(17,19,27,.82);--deep:#0b0d13;--shadow:rgba(76,125,255,.18)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11131b;--soft:#171a25;--line:#262b3d;--ink:#e9ecf5;--dim:#98a0b8;--sky:#8fb2ff;
+  --bar:rgba(17,19,27,.82);--deep:#0b0d13;--shadow:rgba(76,125,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .25s,color .25s}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{background:var(--blue);color:#fff;transform:translateY(-1px)}a:focus-visible,button:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+/* Screenshots exist in both themes: .l for light, .d for dark. */
+.d{display:none}
+:root[data-theme=dark] .l{display:none}:root[data-theme=dark] .d{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .l{display:none}:root:not([data-theme=light]) .d{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",sans-serif;text-decoration:none}
+.brand img{width:30px;height:30px}
+nav .links{display:flex;gap:24px;margin-left:auto;font-size:15px;color:var(--dim)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+#theme{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+#theme:hover{background:var(--soft)}#theme svg{width:18px;height:18px}
+nav .get{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;background:var(--blue);color:#fff;font-size:15px;font-weight:500;text-decoration:none;transition:background .2s}
+nav .get:hover{background:#6a93ff}
+@media(max-width:720px){nav .links{display:none}#theme{margin-left:auto}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/logo.svg" alt="">OSAI</a>
+  <div class="links"><a href="#build">Build</a><a href="#watch">Watch</a><a href="#learn">Learn</a><a href="#report">Report a bug</a></div>
+  <button id="theme" type="button" aria-label="Switch between light and dark theme"></button>
+  <a class="get" href="#download">Download</a>
+</div></nav>
+
+<style>
+.hero{padding:72px 0 0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
+.hero h1{font-size:clamp(44px,7vw,88px)}
+.hero p{font-size:19px;color:var(--dim);margin:0 0 26px}
+.hero small{display:block;margin-top:12px;color:var(--dim);font-size:14px}
+.frame{margin-top:64px;padding:14px;border-radius:22px;background:var(--soft);border:1px solid var(--line)}
+.frame img{width:100%;height:auto;border-radius:12px;box-shadow:0 30px 80px var(--shadow)}
+@media(max-width:820px){.hero .top{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <div class="top">
+    <h1>Neural networks you can see.</h1>
+    <div>
+      <p>Build a network from blocks, train it on real handwriting and watch every weight change. A desktop app for learning how neural networks really work.</p>
+      <a class="btn" href="#download">Download for Windows</a>
+      <small>Free · 11.5 MB · Windows 10 and 11</small>
+    </div>
+  </div>
+  <div class="frame">
+    <img class="l" src="assets/app-light.jpg" width="1600" height="960" alt="OSAI in its light theme: a digit recognizer with a drawn 7 on the input, three layers and training charts">
+    <img class="d" src="assets/app-dark.jpg" width="1600" height="960" alt="OSAI in its dark theme: a digit recognizer with a drawn 8 on the input, three layers and training charts">
+  </div>
+</div></header>
+
+<style>
+.row{padding:110px 0}
+.row .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:64px;align-items:center}
+.row.flip .text{order:2}
+.row h2{font-size:clamp(32px,4.2vw,50px);margin-bottom:18px}
+.row p{color:var(--dim);margin:0 0 14px;max-width:46ch}
+.row ul{padding:0;margin:20px 0 0;list-style:none;display:grid;gap:10px}
+.row li{padding-left:22px;position:relative}.row li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.pic img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.pic.tall{max-width:300px;margin:0 auto}
+.alt{background:var(--soft)}
+@media(max-width:820px){.row{padding:72px 0}.row .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.row.flip .text{order:0}}
+</style>
+<section class="row" id="build"><div class="wrap">
+  <div class="text">
+    <h2>Build it from blocks</h2>
+    <p>Drag an input, a few layers and an optimizer onto the canvas and connect them. OSAI checks the network as you go and says what is missing.</p>
+    <ul><li>Dense layers, six activations, four losses</li><li>SGD, RMSprop, Adam and AdamW</li><li>Undo for every step, projects saved with their weights</li></ul>
+  </div>
+  <div class="pic">
+    <img class="l" src="assets/canvas-light.jpg" width="900" height="620" loading="lazy" alt="Three layers of neurons connected by green and red lines">
+    <img class="d" src="assets/canvas-dark.jpg" width="900" height="620" loading="lazy" alt="Three layers of neurons connected by green and red lines">
+  </div>
+</div></section>
+
+<section class="row alt flip" id="watch"><div class="wrap">
+  <div class="text">
+    <h2>Watch it learn</h2>
+    <p>Charts of loss, accuracy and gradient norms fill in while it trains, with every measured point, so you see overfitting and vanishing gradients the moment they start.</p>
+    <p>On a graphics card it trains up to 13 times faster than on the processor.</p>
+  </div>
+  <div class="pic tall">
+    <img class="l" src="assets/metrics-light.jpg" width="320" height="873" loading="lazy" alt="Loss, accuracy and gradient norm charts over ten epochs">
+    <img class="d" src="assets/metrics-dark.jpg" width="320" height="873" loading="lazy" alt="Loss, accuracy and gradient norm charts over ten epochs">
+  </div>
+</div></section>
+
+<style>
+#learn{padding:110px 0}
+#learn h2{font-size:clamp(32px,4.2vw,50px);max-width:16ch;margin-bottom:48px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;border-top:1px solid var(--line);padding-top:36px}
+.steps h3{font-size:21px;margin-bottom:10px}.steps p{color:var(--dim);margin:0;font-size:16px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section id="learn"><div class="wrap">
+  <h2>Made for understanding, not only for results</h2>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<style>
+#download{background:var(--deep);color:#fff;padding:110px 0;text-align:center;border-top:1px solid var(--line)}
+#download img{width:88px;height:88px}
+#download h2{font-size:clamp(36px,5vw,60px);margin:26px 0 16px}
+#download p{color:#aab1c6;margin:0 auto 34px;max-width:48ch}
+#download .btn{background:#fff;color:#141824}#download .btn:hover{background:var(--blue);color:#fff}
+#download small{display:block;margin-top:18px;color:#aab1c6;font-size:14px}
+#download small a{color:#fff}
+footer{padding:28px 0;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+</style>
+<section id="download"><div class="wrap">
+  <img src="assets/logo.svg" alt="">
+  <h2>Try OSAI</h2>
+  <p>A single installer with everything included. No accounts, no internet needed except to download a dataset.</p>
+  <a class="btn" href="https://github.com/OlSo-ASM/osai/releases/latest/download/OSAI-0.1.0-win64.exe">Download OSAI 0.1.0</a>
+  <small>Windows 10 / 11, 64-bit · <a href="https://github.com/OlSo-ASM/osai/releases/latest">zip version, checksums and Qt sources</a></small>
+</div></section>
+<footer><div class="wrap"><span>© 2026 OlSo-ASM · <a href="#report">Report a bug</a></span><span>Built with Qt (LGPL v3), OpenBLAS and Vulkan · <a href="THIRD_PARTY_NOTICES.txt">Third-party licenses</a></span></div></footer>
+
+<style>
+#report{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.35)}
+#report::backdrop{background:rgba(10,12,18,.55);backdrop-filter:blur(3px)}
+#report form{display:grid;gap:14px;padding:26px}
+#report h2{font-size:28px}
+#report p{margin:0;color:var(--dim);font-size:15px}
+#report label{display:grid;gap:6px;font-size:14px;font-weight:500}
+#report label span{font-weight:400;color:var(--dim)}
+#report input,#report textarea{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#report textarea{min-height:96px;resize:vertical}
+#report #r-system{min-height:72px;font:13px/1.45 ui-monospace,Consolas,monospace}
+#report input:focus,#report textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+#report .row2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#report button{min-height:44px;padding:0 20px;border-radius:999px;font:500 15px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#report button[type=submit]{background:var(--blue);border-color:var(--blue);color:#fff}
+#report button:disabled{opacity:.6;cursor:default}
+#r-status{min-height:1.4em;font-size:14px}#r-status.err{color:#e5484d}#r-status.ok{color:#2f9e5f}
+.hp{position:absolute;left:-9999px}
+</style>
+<dialog id="report" aria-labelledby="r-title">
+  <form id="r-form" novalidate>
+    <h2 id="r-title">Report a bug</h2>
+    <p>Only the developer reads this. In OSAI, Help &gt; Report a Bug opens this window with your system details filled in.</p>
+    <label>What happened? <textarea id="r-what" name="What happened" required placeholder="What did you do, what did you expect, what did OSAI do?"></textarea></label>
+    <label><div>Steps to reproduce <span>(optional)</span></div><textarea id="r-steps" name="Steps to reproduce" placeholder="1. Drop a 2D input and a Dense layer&#10;2. ..."></textarea></label>
+    <label><div>Your email <span>(optional, only to reply to you)</span></div><input id="r-email" name="email" type="email" autocomplete="email"></label>
+    <label><div>System <span>(Help &gt; About OSAI &gt; Copy System Info)</span></div><textarea id="r-system" name="System"></textarea></label>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="r-status" role="status"></div>
+    <div class="row2"><button type="button" id="r-cancel">Cancel</button><button type="submit" id="r-send">Send report</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+  const steps = [
+    ["Draw a digit", "Write on the input with the mouse. The network answers at once, with a probability for every class."],
+    ["Trace a neuron", "Click any neuron: the connections and pixels that made it fire light up, all the way back to the input."],
+    ["Open the weights", "A weight map lays each neuron's weights out as a picture: the stroke it has learned to look for."],
+  ];
+  document.getElementById("steps").innerHTML = steps.map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join("");
+
+  // Bug reports: the form goes by e-mail to the developer through Web3Forms (a form-to-e-mail
+  // service; the page holds only its access key, not the address). OSAI's Help > Report a Bug
+  // opens this page as ...?system=<details>#report.
+  const WEB3FORMS_KEY = "dab69603-b919-4ce6-b9ef-9ff4532938cf";
+  const dlg = document.getElementById("report"), form = document.getElementById("r-form");
+  const status = document.getElementById("r-status"), send = document.getElementById("r-send");
+  const params = new URLSearchParams(location.search);
+  if (params.get("system")) document.getElementById("r-system").value = params.get("system");
+  const open = () => { status.textContent = ""; status.className = ""; if (!dlg.open) dlg.showModal(); document.getElementById("r-what").focus(); };
+  const close = () => { dlg.close(); if (location.hash === "#report") history.replaceState(null, "", location.pathname + location.search); };
+  document.querySelectorAll('a[href="#report"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); open(); }));
+  document.getElementById("r-cancel").addEventListener("click", close);
+  dlg.addEventListener("close", () => { if (location.hash === "#report") history.replaceState(null, "", location.pathname + location.search); });
+  if (location.hash === "#report") open();
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const what = document.getElementById("r-what");
+    if (!what.value.trim()) { status.className = "err"; status.textContent = "Please describe what happened."; what.focus(); return; }
+    if (WEB3FORMS_KEY.startsWith("PUT-")) { status.className = "err"; status.textContent = "Bug reports are not set up yet."; return; }
+    const data = new FormData(form);
+    data.append("access_key", WEB3FORMS_KEY);
+    data.append("subject", "OSAI bug report: " + what.value.trim().split("\n")[0].slice(0, 70));
+    data.append("from_name", "OSAI website");
+    send.disabled = true; status.className = ""; status.textContent = "Sending…";
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data, headers: { Accept: "application/json" } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.message || j.body?.message || "HTTP " + r.status);
+      status.className = "ok"; status.textContent = "Thank you, the report is sent.";
+      form.reset();
+      if (params.get("system")) document.getElementById("r-system").value = params.get("system");
+      setTimeout(close, 1800);
+    } catch (err) {
+      status.className = "err"; status.textContent = "Could not send (" + err.message + "). Please try again later.";
+    } finally { send.disabled = false; }
+  });
+
+  // Theme: the system's until the visitor picks one; the pick is remembered.
+  const root = document.documentElement, button = document.getElementById("theme");
+  const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+  const show = () => { button.innerHTML = isDark() ? sun : moon; button.title = isDark() ? "Light theme" : "Dark theme"; };
+  button.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("osai-theme", root.dataset.theme); } catch {}
+    show();
+  });
+  system.addEventListener("change", show);
+  show();
+}
+</script>
+</body>
+</html>
